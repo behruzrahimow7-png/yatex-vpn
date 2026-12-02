@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>yatex vpn(tm)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+background:#080808;color:#f5f5f5;
+font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+min-height:100vh;padding:24px 22px 35px;
+}
+.app{max-width:430px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0 30px}
+.logo{font-size:21px;font-weight:700;letter-spacing:-1px}
+.logo span{color:#666;font-size:11px;font-weight:400}
+.beta{font-size:10px;color:#aaa;border:1px solid #333;padding:6px 10px;border-radius:20px;letter-spacing:1px}
+.line{height:1px;background:#202020}
+.center{text-align:center;padding:48px 0 42px}
+.label{font-size:10px;letter-spacing:2px;color:#777}
+.status{font-size:26px;font-weight:650;letter-spacing:-1px;margin:12px 0 7px}
+.sub{font-size:12px;color:#666}
+.connect{
+width:174px;height:174px;border-radius:50%;
+margin:40px auto 20px;border:1px solid #333;background:#111;
+display:flex;align-items:center;justify-content:center;
+cursor:pointer;transition:.25s;
+box-shadow:0 0 0 12px #0d0d0d,0 0 0 13px #222;
+}
+.inner{
+width:140px;height:140px;border-radius:50%;
+background:#191919;border:1px solid #393939;
+display:flex;align-items:center;justify-content:center;
+font-size:43px;color:#eee;transition:.25s;
+}
+.connect.active .inner{background:#e7e7e7;color:#080808}
+.connect:active{transform:scale(.96)}
+.hint{font-size:10px;color:#777;letter-spacing:2px}
+.section{margin-top:30px}
+.section-title{font-size:10px;color:#777;letter-spacing:2px;margin-bottom:14px}
+.panel{background:#111;border:1px solid #242424;border-radius:15px;overflow:hidden}
+.item{display:flex;align-items:center;justify-content:space-between;padding:18px 16px;min-height:66px}
+.item+.item{border-top:1px solid #252525}
+.left{display:flex;align-items:center;gap:12px}
+.icon{width:34px;height:34px;background:#1d1d1d;border-radius:10px;display:grid;place-items:center;font-size:16px}
+.name{font-size:13px;font-weight:550}
+.desc{font-size:10px;color:#777;margin-top:5px}
+.arrow{color:#666;font-size:18px}
+button{font:inherit;color:inherit;border:0}
+.server-button{background:none;width:100%;text-align:left;cursor:pointer}
+.server-button:active{background:#1b1b1b}
+.value{font-size:11px;color:#888}
+footer{text-align:center;margin-top:42px;color:#555;font-size:10px;letter-spacing:1px}
+.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.overlay.show{display:flex}
+.sheet{background:#151515;border:1px solid #333;border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:430px;padding:24px 20px 35px}
+.sheet h2{font-size:17px;margin-bottom:20px}
+.country{width:100%;display:flex;justify-content:space-between;padding:17px 4px;background:none;border-bottom:1px solid #292929;text-align:left;font-size:14px;cursor:pointer}
+.country small{color:#777}
+.close{width:100%;padding:15px;background:#292929;border-radius:12px;margin-top:20px}
+.notice{display:none;color:#999;font-size:11px;text-align:center;margin-top:15px}
+@media(min-width:600px){body{padding-top:45px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">yatex vpn<span>(tm)</span></div>
+<div class="beta">BETA</div>
+</header>
+
+<div class="line"></div>
+
+<main>
+<div class="center">
+<div class="label">YOUR CONNECTION</div>
+<div class="status" id="status">DISCONNECTED</div>
+<div class="sub" id="sub">No active VPN connection</div>
+
+<button class="connect" id="connect" aria-label="Connect">
+<div class="inner">⏻</div>
+</button>
+<div class="hint" id="hint">TAP TO CONNECT</div>
+</div>
+
+<div class="line"></div>
+
+<section class="section">
+<div class="section-title">CONNECTION</div>
+<div class="panel">
+<button class="item server-button" id="serverBtn">
+<div class="left">
+<div class="icon">◎</div>
+<div>
+<div class="name">Server location</div>
+<div class="desc" id="serverName">Automatic</div>
+</div>
+</div>
+<div class="arrow">›</div>
+</button>
+<div class="item">
+<div class="left">
+<div class="icon">⌘</div>
+<div>
+<div class="name">Protocol</div>
+<div class="desc">WireGuard</div>
+</div>
+</div>
+<div class="value">WG</div>
+</div>
+<div class="item">
+<div class="left">
+<div class="icon">◉</div>
+<div>
+<div class="name">IP address</div>
+<div class="desc" id="ip">Not connected</div>
+</div>
+</div>
+<div class="value">IP</div>
+</div>
+</div>
+</section>
+
+<section class="section">
+<div class="section-title">SETTINGS</div>
+<div class="panel">
+<div class="item">
+<div class="left">
+<div class="icon">⚙</div>
+<div>
+<div class="name">Connection type</div>
+<div class="desc">WireGuard tunnel</div>
+</div>
+</div>
+<div class="value">AUTO</div>
+</div>
+<div class="item">
+<div class="left">
+<div class="icon">◈</div>
+<div>
+<div class="name">Application</div>
+<div class="desc">yatex vpn(tm) · 0.1.0</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="notice" id="notice">
+DEMO MODE — no real VPN tunnel is active.
+</div>
+</main>
+
+<footer>YATEX VPN(TM) · 2026</footer>
+</div>
+
+<div class="overlay" id="overlay">
+<div class="sheet">
+<h2>Select location</h2>
+<button class="country" data-country="Automatic">🌐 Automatic <small>Auto</small></button>
+<button class="country" data-country="Germany">🇩🇪 Germany <small>DE</small></button>
+<button class="country" data-country="Netherlands">🇳🇱 Netherlands <small>NL</small></button>
+<button class="country" data-country="Finland">🇫🇮 Finland <small>FI</small></button>
+<button class="country" data-country="United States">🇺🇸 United States <small>US</small></button>
+<button class="close" id="close">Close</button>
+</div>
+</div>
+
+<script>
+const connect=document.getElementById('connect');
+const status=document.getElementById('status');
+const sub=document.getElementById('sub');
+const hint=document.getElementById('hint');
+const ip=document.getElementById('ip');
+const overlay=document.getElementById('overlay');
+const serverName=document.getElementById('serverName');
+const notice=document.getElementById('notice');
+
+let active=false;
+
+connect.addEventListener('click',()=>{
+active=!active;
+connect.classList.toggle('active',active);
+status.textContent=active?'DEMO ACTIVE':'DISCONNECTED';
+sub.textContent=active?'Interface preview only':'No active VPN connection';
+hint.textContent=active?'DEMO MODE':'TAP TO CONNECT';
+ip.textContent='Not connected';
+notice.style.display=active?'block':'none';
+});
+
+document.getElementById('serverBtn').addEventListener('click',()=>{
+overlay.classList.add('show');
+});
+
+document.getElementById('close').addEventListener('click',()=>{
+overlay.classList.remove('show');
+});
+
+document.querySelectorAll('.country').forEach(button=>{
+button.addEventListener('click',()=>{
+serverName.textContent=button.dataset.country;
+overlay.classList.remove('show');
+if(active){
+active=false;
+connect.classList.remove('active');
+status.textContent='DISCONNECTED';
+sub.textContent='No active VPN connection';
+hint.textContent='TAP TO CONNECT';
+notice.style.display='none';
+}
+});
+});
+</script>
+</body>
+</html>
